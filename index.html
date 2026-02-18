@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MuscleTrack - Suivi de Progression Musculation</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <header>
+        <h1>MuscleTrack</h1>
+        <p class="subtitle">Suivi de Progression Musculation</p>
+        <nav>
+            <button class="nav-btn active" data-view="dashboard">Tableau de bord</button>
+            <button class="nav-btn" data-view="plan">Programme</button>
+            <button class="nav-btn" data-view="log">Entra&icirc;nement</button>
+            <button class="nav-btn" data-view="progress">Progression</button>
+            <button class="nav-btn" data-view="records">Records</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Dashboard View -->
+        <section id="view-dashboard" class="view active">
+            <h2>Tableau de bord</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-value" id="total-sessions">0</span>
+                    <span class="stat-label">S&eacute;ances totales</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="total-volume">0</span>
+                    <span class="stat-label">Volume total (kg)</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="total-exercises">0</span>
+                    <span class="stat-label">Exercices suivis</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="total-records">0</span>
+                    <span class="stat-label">Records personnels</span>
+                </div>
+            </div>
+            <div class="dashboard-section">
+                <h3>Derni&egrave;res s&eacute;ances</h3>
+                <div id="recent-sessions"></div>
+            </div>
+            <div class="dashboard-section">
+                <h3>Tendances r&eacute;centes</h3>
+                <canvas id="dashboard-chart"></canvas>
+            </div>
+        </section>
+
+        <!-- Plan View -->
+        <section id="view-plan" class="view">
+            <h2>Programme Hebdomadaire</h2>
+            <div class="plan-actions">
+                <button id="add-day-btn" class="btn btn-primary">+ Ajouter un jour</button>
+            </div>
+            <div id="plan-container"></div>
+
+            <!-- Add Day Modal -->
+            <div id="modal-add-day" class="modal">
+                <div class="modal-content">
+                    <h3>Ajouter un jour d'entra&icirc;nement</h3>
+                    <div class="form-group">
+                        <label for="day-select">Jour</label>
+                        <select id="day-select">
+                            <option value="Lundi">Lundi</option>
+                            <option value="Mardi">Mardi</option>
+                            <option value="Mercredi">Mercredi</option>
+                            <option value="Jeudi">Jeudi</option>
+                            <option value="Vendredi">Vendredi</option>
+                            <option value="Samedi">Samedi</option>
+                            <option value="Dimanche">Dimanche</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="day-muscle">Groupe musculaire</label>
+                        <input type="text" id="day-muscle" placeholder="Ex: Pectoraux, Dos, Jambes...">
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn-secondary modal-cancel">Annuler</button>
+                        <button id="save-day-btn" class="btn btn-primary">Ajouter</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Exercise Modal -->
+            <div id="modal-add-exercise" class="modal">
+                <div class="modal-content">
+                    <h3>Ajouter un exercice</h3>
+                    <div class="form-group">
+                        <label for="exercise-name">Nom de l'exercice</label>
+                        <input type="text" id="exercise-name" placeholder="Ex: D&eacute;velopp&eacute; couch&eacute;">
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn-secondary modal-cancel">Annuler</button>
+                        <button id="save-exercise-btn" class="btn btn-primary">Ajouter</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Log View -->
+        <section id="view-log" class="view">
+            <h2>Enregistrer un entra&icirc;nement</h2>
+            <div class="form-group">
+                <label for="log-date">Date</label>
+                <input type="date" id="log-date">
+            </div>
+            <div class="form-group">
+                <label for="log-day-select">Jour du programme</label>
+                <select id="log-day-select">
+                    <option value="">-- Choisir un jour --</option>
+                </select>
+            </div>
+            <div id="log-exercises-container"></div>
+            <button id="save-log-btn" class="btn btn-primary" style="display:none;">Enregistrer la s&eacute;ance</button>
+        </section>
+
+        <!-- Progress View -->
+        <section id="view-progress" class="view">
+            <h2>Progression</h2>
+            <div class="form-group">
+                <label for="progress-exercise-select">Exercice</label>
+                <select id="progress-exercise-select">
+                    <option value="">-- Choisir un exercice --</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="progress-period">P&eacute;riode</label>
+                <select id="progress-period">
+                    <option value="4">4 derni&egrave;res s&eacute;ances</option>
+                    <option value="8" selected>8 derni&egrave;res s&eacute;ances</option>
+                    <option value="12">12 derni&egrave;res s&eacute;ances</option>
+                    <option value="0">Tout l'historique</option>
+                </select>
+            </div>
+            <div class="charts-container">
+                <div class="chart-wrapper">
+                    <h3>&Eacute;volution du poids (kg)</h3>
+                    <canvas id="weight-chart"></canvas>
+                </div>
+                <div class="chart-wrapper">
+                    <h3>Volume total (poids &times; reps &times; s&eacute;ries)</h3>
+                    <canvas id="volume-chart"></canvas>
+                </div>
+                <div class="chart-wrapper">
+                    <h3>R&eacute;p&eacute;titions</h3>
+                    <canvas id="reps-chart"></canvas>
+                </div>
+            </div>
+            <div class="history-section">
+                <h3>Historique d&eacute;taill&eacute;</h3>
+                <div id="exercise-history"></div>
+            </div>
+        </section>
+
+        <!-- Records View -->
+        <section id="view-records" class="view">
+            <h2>Records Personnels</h2>
+            <div id="records-container"></div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
